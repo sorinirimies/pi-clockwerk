@@ -58,7 +58,7 @@ export function writeConfig(c: Record<string, unknown>) {
 }
 
 /**
- * A `#!/bin/sh` stand-in for `clockwerk-cli`. `cases` maps the first two arguments (`live`,
+ * A `#!/usr/bin/env bash` stand-in (bash: dash and macOS sh echo interpret `\\n`, which breaks the JSON) for `clockwerk-cli`. `cases` maps the first two arguments (`live`,
  * `workflow list`, `run status`, `doctor`...) to a shell body; an unlisted command exits 1 with an error.
  */
 export function fakeCli(cases: Record<string, string>) {
@@ -69,7 +69,7 @@ export function fakeCli(cases: Record<string, string>) {
 		const words = k.split(" ");
 		return words[0] === "heartbeat" && words.length === 1 ? `  "heartbeat "*) ${body} ;;` : `  "${words[0]} ${words[1] ?? "--json"}") ${body} ;;`;
 	});
-	writeFileSync(bin, `#!/bin/sh\ncase "$1 $2" in\n${arms.join("\n")}\n  *) echo '{"error":"unexpected: '"$*"'"}'; exit 1 ;;\nesac\n`);
+	writeFileSync(bin, `#!/usr/bin/env bash\ncase "$1 $2" in\n${arms.join("\n")}\n  *) echo '{"error":"unexpected: '"$*"'"}'; exit 1 ;;\nesac\n`);
 	chmodSync(bin, 0o755);
 	return bin;
 }
