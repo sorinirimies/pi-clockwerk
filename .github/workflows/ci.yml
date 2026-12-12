@@ -66,5 +66,6 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - name: bun test
-        run: bun test
+      # binary, extension and heartbeat tests drive a fake `clockwerk-cli` shell script (POSIX); they run on Linux in `verify`
+      - name: bun test (platform-independent suites)
+        run: bun test tests/command.test.ts tests/config.test.ts tests/format.test.ts tests/fuzz.test.ts tests/install.test.ts tests/readme.test.ts tests/schema.test.ts tests/web.test.ts
